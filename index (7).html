@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puzzle Levels - Edição Melhorada</title>
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+        color: white;
+        text-align: center;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .container {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        max-width: 500px;
+        width: 90%;
+    }
+
+    h1 {
+        margin: 0 0 20px;
+        font-size: 2.5em;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .stats {
+        display: flex;
+        justify-content: space-around;
+        margin: 20px 0;
+        font-size: 18px;
+    }
+
+    .stat {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 10px 20px;
+        border-radius: 10px;
+        min-width: 80px;
+    }
+
+    #level {
+        font-size: 24px;
+        margin: 10px;
+        font-weight: bold;
+    }
+
+    #message {
+        margin: 15px;
+        font-size: 20px;
+        min-height: 30px;
+        font-weight: bold;
+        transition: all 0.3s;
+    }
+
+    #game {
+        display: grid;
+        grid-template-columns: repeat(2, 130px);
+        gap: 20px;
+        justify-content: center;
+        margin: 30px 0;
+    }
+
+    .tile {
+        width: 130px;
+        height: 130px;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        border: 3px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .tile:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .tile:active {
+        transform: scale(0.92);
+    }
+
+    .red { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+    .blue { background: linear-gradient(135deg, #3498db, #2980b9); }
+    .green { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+    .yellow { background: linear-gradient(135deg, #f1c40f, #f39c12); }
+
+    .active {
+        filter: brightness(1.5);
+        box-shadow: 0 0 30px rgba(255, 255, 255, 0.6);
+        transform: scale(1.05);
+        border-color: white;
+    }
+
+    .buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 20px;
+    }
+
+    button {
+        padding: 12px 25px;
+        font-size: 18px;
+        border: none;
+        border-radius: 15px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-start {
+        background: linear-gradient(135deg, #2ecc71, #27ae60);
+        color: white;
+    }
+
+    .btn-difficulty {
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        color: white;
+    }
+
+    .btn-sound {
+        background: linear-gradient(135deg, #f39c12, #e67e22);
+        color: white;
+    }
+
+    .difficulty-selector {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 15px;
+    }
+
+    .difficulty-btn {
+        padding: 8px 15px;
+        font-size: 14px;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 2px solid transparent;
+    }
+
+    .difficulty-btn.selected {
+        border-color: white;
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-10px); }
+        75% { transform: translateX(10px); }
+    }
+
+    .shake {
+        animation: shake 0.5s;
+    }
+
+    @keyframes celebrate {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+
+    .celebrate {
+        animation: celebrate 0.5s;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🧩 Puzzle Musical</h1>
+    
+    <div class="stats">
+        <div class="stat">🏆 Nível <span id="level">1</span></div>
+        <div class="stat">🎯 Recorde <span id="highscore">1</span></div>
+        <div class="stat">⚡ <span id="difficulty-display">Normal</span></div>
+    </div>
+    
+    <div id="message">Clique em Iniciar</div>
+    
+    <div id="game">
+        <div class="tile red" data-id="0" data-note="C4"></div>
+        <div class="tile blue" data-id="1" data-note="D4"></div>
+        <div class="tile green" data-id="2" data-note="E4"></div>
+        <div class="tile yellow" data-id="3" data-note="F4"></div>
+    </div>
+    
+    <div class="difficulty-selector">
+        <button class="difficulty-btn" data-diff="easy">Fácil</button>
+        <button class="difficulty-btn selected" data-diff="normal">Normal</button>
+        <button class="difficulty-btn" data-diff="hard">Difícil</button>
+    </div>
+    
+    <div class="buttons">
+        <button class="btn-start" onclick="startGame()">🎮 Iniciar</button>
+        <button class="btn-sound" onclick="toggleSound()">🔊 Som</button>
+    </div>
+</div>
+
+<script>
+// Sistema de áudio com Web Audio API
+class AudioSystem {
+    constructor() {
+        this.audioContext = null;
+        this.soundEnabled = true;
+        this.initAudioContext();
+    }
+
+    initAudioContext() {
+        try {
+            this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {
+            console.log('Web Audio API não suportada');
+            this.soundEnabled = false;
+        }
+    }
+
+    playNote(note, duration = 0.3) {
+        if (!this.soundEnabled || !this.audioContext) return;
+        
+        // Se o contexto estiver suspenso (política de autoplay), tenta resumir
+        if (this.audioContext.state === 'suspended') {
+            this.audioContext.resume();
+        }
+
+        const notes = {
+            'C4': 261.63,
+            'D4': 293.66,
+            'E4': 329.63,
+            'F4': 349.23
+        };
+
+        const frequency = notes[note] || 440;
+        
+        const oscillator = this.audioContext.createOscillator();
+        const gainNode = this.audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(this.audioContext.destination);
+        
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(frequency, this.audioContext.currentTime);
+        
+        // Envelope ADSR simples
+        gainNode.gain.setValueAtTime(0, this.audioContext.currentTime);
+        gainNode.gain.linearRampToValueAtTime(0.3, this.audioContext.currentTime + 0.05);
+        gainNode.gain.linearRampToValueAtTime(0.1, this.audioContext.currentTime + duration * 0.6);
+        gainNode.gain.linearRampToValueAtTime(0, this.audioContext.currentTime + duration);
+        
+        oscillator.start(this.audioContext.currentTime);
+        oscillator.stop(this.audioContext.currentTime + duration);
+    }
+
+    playSuccess() {
+        if (!this.soundEnabled || !this.audioContext) return;
+        
+        const notes = ['C5', 'E5', 'G5', 'C6'];
+        notes.forEach((note, index) => {
+            setTimeout(() => {
+                const freq = { 'C5': 523.25, 'E5': 659.25, 'G5': 783.99, 'C6': 1046.5 }[note];
+                const osc = this.audioContext.createOscillator();
+                const gain = this.audioContext.createGain();
+                osc.connect(gain);
+                gain.connect(this.audioContext.destination);
+                osc.frequency.setValueAtTime(freq, this.audioContext.currentTime);
+                gain.gain.setValueAtTime(0.2, this.audioContext.currentTime);
+                gain.gain.linearRampToValueAtTime(0, this.audioContext.currentTime + 0.3);
+                osc.start();
+                osc.stop(this.audioContext.currentTime + 0.3);
+            }, index * 150);
+        });
+    }
+
+    playError() {
+        if (!this.soundEnabled || !this.audioContext) return;
+        
+        const osc = this.audioContext.createOscillator();
+        const gain = this.audioContext.createGain();
+        osc.connect(gain);
+        gain.connect(this.audioContext.destination);
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(200, this.audioContext.currentTime);
+        osc.frequency.linearRampToValueAtTime(100, this.audioContext.currentTime + 0.5);
+        gain.gain.setValueAtTime(0.2, this.audioContext.currentTime);
+        gain.gain.linearRampToValueAtTime(0, this.audioContext.currentTime + 0.5);
+        osc.start();
+        osc.stop(this.audioContext.currentTime + 0.5);
+    }
+
+    toggleSound() {
+        this.soundEnabled = !this.soundEnabled;
+        const btn = document.querySelector('.btn-sound');
+        btn.textContent = this.soundEnabled ? '🔊 Som' : '🔇 Mudo';
+        return this.soundEnabled;
+    }
+}
+
+// Sistema do jogo
+class Game {
+    constructor() {
+        this.audio = new AudioSystem();
+        this.sequence = [];
+        this.playerSequence = [];
+        this.level = 1;
+        this.highscore = localStorage.getItem('puzzleHighscore') || 1;
+        this.canClick = false;
+        this.difficulty = 'normal';
+        this.speeds = {
+            'easy': { flash: 1000, between: 200 },
+            'normal': { flash: 700, between: 150 },
+            'hard': { flash: 500, between: 100 }
+        };
+        
+        this.tiles = document.querySelectorAll('.tile');
+        this.init();
+    }
+
+    init() {
+        document.getElementById('highscore').textContent = this.highscore;
+        this.setupDifficultyButtons();
+        this.setupTileListeners();
+    }
+
+    setupDifficultyButtons() {
+        const buttons = document.querySelectorAll('.difficulty-btn');
+        buttons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                buttons.forEach(b => b.classList.remove('selected'));
+                e.target.classList.add('selected');
+                this.difficulty = e.target.dataset.diff;
+                document.getElementById('difficulty-display').textContent = 
+                    this.difficulty.charAt(0).toUpperCase() + this.difficulty.slice(1);
+            });
+        });
+    }
+
+    setupTileListeners() {
+        this.tiles.forEach(tile => {
+            tile.addEventListener('click', () => this.handleTileClick(tile));
+        });
+    }
+
+    randomTile() {
+        return Math.floor(Math.random() * 4);
+    }
+
+    flashTile(id) {
+        const tile = this.tiles[id];
+        tile.classList.add('active');
+        this.audio.playNote(tile.dataset.note);
+        
+        setTimeout(() => {
+            tile.classList.remove('active');
+        }, 500);
+    }
+
+    playSequence() {
+        this.canClick = false;
+        const speed = this.speeds[this.difficulty];
+        let i = 0;
+
+        const interval = setInterval(() => {
+            this.flashTile(this.sequence[i]);
+            i++;
+
+            if (i >= this.sequence.length) {
+                clearInterval(interval);
+                setTimeout(() => {
+                    this.canClick = true;
+                    document.getElementById("message").innerText = "🎵 Sua vez!";
+                }, speed.flash);
+            }
+        }, speed.flash + speed.between);
+    }
+
+    nextLevel() {
+        document.getElementById("level").innerText = this.level;
+        this.playerSequence = [];
+        this.sequence.push(this.randomTile());
+        document.getElementById("message").innerText = "👀 Memorize a sequência...";
+        
+        setTimeout(() => {
+            this.playSequence();
+        }, 1000);
+    }
+
+    handleTileClick(tile) {
+        if (!this.canClick) return;
+
+        const id = Number(tile.dataset.id);
+        this.playerSequence.push(id);
+        this.flashTile(id);
+
+        const current = this.playerSequence.length - 1;
+
+        // Verifica se errou
+        if (this.playerSequence[current] !== this.sequence[current]) {
+            document.getElementById("message").innerText = "❌ Errou! Tente novamente.";
+            this.canClick = false;
+            this.audio.playError();
+            
+            // Adiciona efeito de shake no container
+            document.querySelector('.container').classList.add('shake');
+            setTimeout(() => {
+                document.querySelector('.container').classList.remove('shake');
+            }, 500);
+            return;
+        }
+
+        // Verifica se completou a sequência
+        if (this.playerSequence.length === this.sequence.length) {
+            document.getElementById("message").innerText = "✅ Incrível! Próximo nível...";
+            this.canClick = false;
+            this.audio.playSuccess();
+            
+            // Efeito de celebração
+            document.querySelector('.container').classList.add('celebrate');
+            setTimeout(() => {
+                document.querySelector('.container').classList.remove('celebrate');
+            }, 500);
+            
+            this.level++;
+            
+            // Atualiza highscore
+            if (this.level > this.highscore) {
+                this.highscore = this.level;
+                localStorage.setItem('puzzleHighscore', this.highscore);
+                document.getElementById('highscore').textContent = this.highscore;
+            }
+            
+            setTimeout(() => this.nextLevel(), 1500);
+        }
+    }
+
+    startGame() {
+        // Reseta o contexto de áudio (necessário para política de autoplay)
+        if (this.audio.audioContext && this.audio.audioContext.state === 'suspended') {
+            this.audio.audioContext.resume();
+        }
+        
+        this.sequence = [];
+        this.level = 1;
+        this.playerSequence = [];
+        document.getElementById("level").innerText = "1";
+        document.getElementById("message").innerText = "🎮 Preparado?";
+        
+        setTimeout(() => this.nextLevel(), 1000);
+    }
+}
+
+// Inicialização
+const game = new Game();
+
+// Funções globais para os botões
+function startGame() {
+    game.startGame();
+}
+
+function toggleSound() {
+    game.audio.toggleSound();
+}
+
+// Adiciona suporte a teclado
+document.addEventListener('keydown', (e) => {
+    const keyMap = {
+        '1': 0,
+        '2': 1,
+        '3': 2,
+        '4': 3
+    };
+    
+    if (keyMap[e.key] !== undefined && game.canClick) {
+        const tile = document.querySelector(`[data-id="${keyMap[e.key]}"]`);
+        if (tile) {
+            game.handleTileClick(tile);
+        }
+    } else if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        startGame();
+    }
+});
+
+// Tutorial rápido no console
+console.log('🎮 Puzzle Musical - Controles:');
+console.log('🖱️ Clique nos blocos coloridos');
+console.log('⌨️ Use teclas 1-4 para jogar');
+console.log('🔄 Espaço ou Enter para reiniciar');
+console.log('🎵 Cada bloco tem uma nota musical!');
+</script>
+
+</body>
+</html>
